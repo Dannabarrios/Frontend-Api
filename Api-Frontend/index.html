@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — API Práctica</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- Overlay oscuro al abrir sidebar en móvil -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- ── SIDEBAR ─────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">
+      <div class="logo-icon"> </div>
+      <div class="logo-text">API Dashboard</div>
+    </div>
+    <div class="logo-sub">DummyJSON + JSON Server</div>
+
+    <div class="nav-label">Endpoints</div>
+    <div class="nav-item active" onclick="navigate('products', this)">
+      <span class="nav-icon"> </span> Productos
+      <span class="nav-badge" id="badge-products">—</span>
+    </div>
+    <div class="nav-item" onclick="navigate('users', this)">
+      <span class="nav-icon"> </span> Usuarios
+      <span class="nav-badge" id="badge-users">—</span>
+    </div>
+    <div class="nav-item" onclick="navigate('posts', this)">
+      <span class="nav-icon"> </span> Posts
+      <span class="nav-badge" id="badge-posts">—</span>
+    </div>
+    <div class="nav-item" onclick="navigate('carts', this)">
+      <span class="nav-icon"> </span> Carritos
+      <span class="nav-badge" id="badge-carts">—</span>
+    </div>
+
+    <div class="divider"></div>
+    <div class="sidebar-footer">
+      <div class="api-pill">
+        <div class="dot"></div>
+        <span>localhost:3000 activo</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ────────────────────────────── -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <!-- Botón hamburguesa (solo en móvil) -->
+        <button class="menu-btn" onclick="toggleSidebar()" aria-label="Abrir menú">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="page-title" id="page-title"> <span>Productos</span></div>
+      </div>
+      <button class="btn btn-primary" onclick="openAddModal()"> Agregar nuevo</button>
+    </div>
+
+    <!-- Contenido -->
+    <div class="content">
+
+      <!-- Estadísticas -->
+      <div class="stats-row" id="stats-row" style="display:none">
+        <div class="stat-card">
+          <div class="stat-label">Total registros</div>
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-sub">en este endpoint</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Página actual</div>
+          <div class="stat-value" id="stat-page">1</div>
+          <div class="stat-sub">de <span id="stat-pages">1</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Mostrando</div>
+          <div class="stat-value" id="stat-perpage">10</div>
+          <div class="stat-sub">registros</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Endpoint activo</div>
+          <div class="stat-value" style="font-size:15px;padding-top:8px" id="stat-endpoint">/products</div>
+          <div class="stat-sub">localhost:3000</div>
+        </div>
+      </div>
+
+      <!-- Buscador -->
+      <div class="search-bar">
+        <div class="search-wrap">
+          <span class="search-icon"> </span>
+          <input type="text" id="search-input" placeholder="Buscar en todos los campos..." oninput="handleSearch()"/>
+        </div>
+      </div>
+
+      <!-- Sección Productos -->
+      <div class="section active" id="section-products">
+        <div class="table-wrap">
+          <div class="table-header"><h3> Productos</h3></div>
+          <div class="table-scroll">
+            <div id="products-body"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
+          </div>
+        </div>
+        <div class="pagination" id="products-pagination"></div>
+      </div>
+
+      <!-- Sección Usuarios -->
+      <div class="section" id="section-users">
+        <div class="table-wrap">
+          <div class="table-header"><h3> Usuarios</h3></div>
+          <div class="table-scroll">
+            <div id="users-body"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
+          </div>
+        </div>
+        <div class="pagination" id="users-pagination"></div>
+      </div>
+
+      <!-- Sección Posts -->
+      <div class="section" id="section-posts">
+        <div class="table-wrap">
+          <div class="table-header"><h3> Posts</h3></div>
+          <div class="table-scroll">
+            <div id="posts-body"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
+          </div>
+        </div>
+        <div class="pagination" id="posts-pagination"></div>
+      </div>
+
+      <!-- Sección Carritos -->
+      <div class="section" id="section-carts">
+        <div class="table-wrap">
+          <div class="table-header"><h3> Carritos</h3></div>
+          <div class="table-scroll">
+            <div id="carts-body"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
+          </div>
+        </div>
+        <div class="pagination" id="carts-pagination"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── MODAL AGREGAR / EDITAR ───────────── -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-top">
+        <div class="modal-icon" id="modal-icon"> </div>
+        <div class="modal-title" id="modal-title">Agregar <span>Producto</span></div>
+      </div>
+      <div id="modal-fields"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveItem()"> Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL CONFIRMAR ELIMINAR ─────────── -->
+  <div class="modal-overlay" id="confirm-overlay">
+    <div class="modal confirm-modal">
+      <div class="confirm-icon-wrap"> </div>
+      <div class="modal-title" style="margin-bottom:10px">¿Eliminar registro?</div>
+      <p class="confirm-text">Esta acción no se puede deshacer.</p>
+      <div class="modal-actions" style="justify-content:center;margin-top:20px">
+        <button class="btn btn-ghost" onclick="closeConfirm()">Cancelar</button>
+        <button class="btn btn-danger" style="padding:10px 20px;font-size:13px" onclick="confirmDelete()">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOASTS ────────────────────────────── -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ── JAVASCRIPT EXTERNO ───────────────── -->
+  <script src="app.js"></script>
+
+</body>
+</html>
